@@ -25,7 +25,7 @@ Plug in your guitar or any other instrument and play along. Mute unwanted instru
 
 | [![Watch the video](https://img.youtube.com/vi/R3rfzmOm-Lc/hqdefault.jpg)](https://youtu.be/R3rfzmOm-Lc) | [![Watch the video](https://img.youtube.com/vi/kkk0E0CPo9E/hqdefault.jpg)](https://youtu.be/kkk0E0CPo9E) |
 | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Demo song (YouTube)                                                                                      | VR mixed reality (YouTube)                                                                               |                                                                                                          |                                                                                                          
+| [Demo song (YouTube)](https://youtu.be/R3rfzmOm-Lc)                                                       | [VR mixed reality (YouTube)](https://youtu.be/kkk0E0CPo9E)                                                                               |                                                                                                          |                                                                                                          
 
 
 
