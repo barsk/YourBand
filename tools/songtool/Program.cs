@@ -91,6 +91,7 @@ namespace YourBand.SongTool
             Console.WriteLine($"{song.Info.Artist} - {song.Info.Title} (key {song.Info.Key}, tuning {string.Join(" ", song.Info.Tuning)}, capo {song.Info.Capo})");
             foreach (var note in report.Notes)
                 Console.WriteLine("  " + note);
+            ImportCommand.RangeWarnings(song);
             Console.WriteLine("Saved " + Path.GetFullPath(output));
             return 0;
         }
@@ -163,6 +164,7 @@ namespace YourBand.SongTool
             Console.WriteLine($"{song.Info.Artist} - {song.Info.Title} (key {song.Info.Key}, tuning {string.Join(" ", song.Info.Tuning)}, capo {song.Info.Capo})");
             foreach (var note in report.Notes)
                 Console.WriteLine("  " + note);
+            ImportCommand.RangeWarnings(song);
             Console.WriteLine("Saved " + Path.GetFullPath(output));
             return 0;
         }

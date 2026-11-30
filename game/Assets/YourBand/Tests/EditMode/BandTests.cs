@@ -83,6 +83,64 @@ namespace YourBand.Core.Tests
         }
     }
 
+    public class ShreddageRangeTests
+    {
+        static Song SongWith(params TrackNote[] notes)
+        {
+            var song = new Song();
+            var track = new SongTrack { Index = 0, Name = "Guitar", Kind = "guitar" };
+            track.Notes.AddRange(notes);
+            song.Tracks.Add(track);
+            return song;
+        }
+
+        static TrackNote Note(double at, int pitch) => new TrackNote { AtQuarter = at, Quarters = 1, Pitch = pitch };
+
+        [Test]
+        public void ASongInRange_HasNoWarning()
+        {
+            // E2 (the low E string) to E5 (the high E string's 12th fret), and an open G chord
+            var song = SongWith(Note(0, 40), Note(1, 76), Note(2, 43), Note(2, 47), Note(2, 50), Note(2, 55), Note(2, 59), Note(2, 67));
+            CollectionAssert.IsEmpty(ShreddageRange.Check(song));
+            CollectionAssert.IsEmpty(ShreddageRange.Warnings(song));
+        }
+
+        [Test]
+        public void DropD_HighNotes_AndUnfingerableChords_AreCounted()
+        {
+            var song = SongWith(
+                Note(0, 38), Note(1, 38),                // drop D's low D2, twice: below D#2
+                Note(2, 79),                             // G5: above E5
+                Note(3, 41), Note(3, 43), Note(3, 55),   // F2 G2 G3: F2 and G2 only fit the low E string
+                Note(4, 45), Note(4, 52));               // a double stop is not a chord
+            var report = ShreddageRange.Check(song).Single();
+            Assert.AreEqual("Guitar (track 1)", report.Name);
+            Assert.AreEqual(2, report.Below);
+            Assert.AreEqual(1, report.Above);
+            Assert.AreEqual(1, report.Chords);
+
+            song.Info.Tuning = new List<string> { "D2", "A2", "D3", "G3", "B3", "E4" };
+            var warnings = ShreddageRange.Warnings(song);
+            StringAssert.Contains("D#2 to E5", warnings[0]);
+            Assert.IsTrue(warnings.Any(w => w.Contains("tuned D2 A2 D3 G3 B3 E4")), string.Join("\n", warnings));
+            Assert.IsTrue(warnings.Any(w => w.Contains("2 notes below D#2 play an octave higher") && w.Contains("1 note above E5 plays")
+                                            && w.Contains("1 chord that cannot be fingered")), string.Join("\n", warnings));
+        }
+
+        [Test]
+        public void AnUltimateGuitarSong_IsCheckedOnItsStrummedChords()
+        {
+            // no tracks: the chord shapes on the song's strings; a D with its low string tuned down to D2 (drop D)
+            var song = new Song();
+            song.Info.Tuning = new List<string> { "D2", "A2", "D3", "G3", "B3", "E4" };
+            song.Voicings.Add(new Voicing { Id = "D-000232", Chord = "D", Frets = { 0, 0, 0, 2, 3, 2 } });
+            song.Chords.Add(new ChordEvent { Name = "D", AtQuarter = 0, Quarters = 4, Voicing = "D-000232" });
+            var report = ShreddageRange.Check(song).Single();
+            Assert.AreEqual("the strummed chords", report.Name);
+            Assert.AreEqual(1, report.Below);
+        }
+    }
+
     public class ChordTests
     {
         static int[] Of(string name) => Chord.Parse(name).Intervals.ToArray();

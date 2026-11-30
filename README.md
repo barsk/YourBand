@@ -288,12 +288,33 @@ Design and background: [docs/architecture.md](docs/architecture.md) (how it is b
 [docs/instrument-tracks.md](docs/instrument-tracks.md) (how the band plays real tracks, with the measurements behind
 it), [docs/capture.md](docs/capture.md) (video to hands).
 
+## ⚠️ Known limitations
+
+### The rhythm guitar: standard tuning, D#2 to E5, chords up to the 12th fret
+
+Shreddage 3 Stratus FREE, the rhythm guitar's plugin, is a sampled guitar in **standard tuning** (E A D G B E):
+
+- It plays notes from **D#2** (one semitone below the low E string) up to **E5** (the high E string's 12th fret). Above E5 its keys are keyswitches, not notes.
+- A chord it strums has to be fingered **up to the 12th fret**. A chord above it does not sound at all.
+
+So it cannot play **drop D** (or lower tunings) or notes **above the 12th fret** as written. YourBand keeps the song playing by moving those notes **an octave** into the playable spectrum.
+This changes the music: a drop D riff loses its lowest notes, and a solo line above the 12th fret jumps down an octave. The import tells you when it happens: its log lists, per guitar track, how many notes and chords are moved, and a popup warns about it when the import is done.
+
+
+| Where | What YourBand plays |
+|---|---|
+| Notes below D#2 (drop D's low D2) | Plays an octave higher on Shreddage |
+| Notes above E5 | Plays an octave lower on Shreddage |
+| Chords that cannot be fingered in standard tuning up to the 12th fret (common in DGCFAD or DADGAD songs) | Moves an unplayable note an octave up or down, so the chord sounds |
+
+
 ## 🗺 Roadmap
 
-Planned: 
+Planned:
+- A jam track editor, to create your own backing track from specifying only the chords, time, key etc, and 
+let the band sort out exactly how to play those chords from the playstyles YourBand already supports.
 - Better and more varied animations for the 3D game band models. 
 - A custom-made footswitch for controlling the application, e.g. play/pause, back/forward, switch tones. 
-
 
 ## 🙏 Credits and licences
 

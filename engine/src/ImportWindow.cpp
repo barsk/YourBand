@@ -183,6 +183,7 @@ namespace
             log ("Importing...");
             cancelled = false;
             saved.clear();
+            warnings.clear();
             if (! process.start (command))
             {
                 log ("Could not start " + tool.getFullPathName());
@@ -242,6 +243,8 @@ namespace
                     return;
                 if (line.startsWith ("Saved "))
                     safe->saved = line.fromFirstOccurrenceOf ("Saved ", false, false).trim();
+                if (line.startsWith ("Warning: "))
+                    safe->warnings.add (line.fromFirstOccurrenceOf ("Warning: ", false, false));
                 safe->log (line);
             });
         }
@@ -257,6 +260,12 @@ namespace
             {
                 log ("Done: " + juce::File (saved).getFileName());
                 imported (juce::File (saved));
+                // what the band guitar's plugin plays an octave away from where it is written changes the music: said
+                // in a popup too, not only in the log
+                if (! warnings.isEmpty())
+                    juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
+                                                            "Some guitar notes play an octave away",
+                                                            warnings.joinIntoString ("\n"), "OK", this);
             }
             else
                 log ("The import failed (songtool exit code " + juce::String (exitCode) + ").");
@@ -274,6 +283,7 @@ namespace
         std::unique_ptr<juce::FileChooser> chooser;
         juce::ChildProcess process;
         juce::String saved;  // the song file songtool says it saved
+        juce::StringArray warnings;  // songtool's "Warning: " lines: shown in a popup when the import is done
         std::atomic<bool> cancelled { false };
     };
 }

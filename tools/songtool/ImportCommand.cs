@@ -109,6 +109,17 @@ namespace YourBand.SongTool
             Console.WriteLine($"{song.Info.Artist} - {song.Info.Title} (key {song.Info.Key}, tuning {string.Join(" ", song.Info.Tuning)}, capo {song.Info.Capo})");
             foreach (var note in report.Notes)
                 Console.WriteLine("  " + note);
+            RangeWarnings(song);
+        }
+
+        /// <summary>
+        /// What the band guitar's plugin (Shreddage) plays an octave away from where it is written, one line each, every line
+        /// starting "Warning: ": the control panel's import window shows those lines in a popup as well as in its log.
+        /// </summary>
+        public static void RangeWarnings(Song song)
+        {
+            foreach (var line in YourBand.Core.Band.ShreddageRange.Warnings(song))
+                Console.WriteLine("Warning: " + line);
         }
 
         static bool SameSong(UgPage a, UgPage b) =>
