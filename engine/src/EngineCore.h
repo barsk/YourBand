@@ -87,6 +87,8 @@ public:
     /** The keyboards or a lead on a drum plugin: the drum notes it plays (see BandProcessor::setKitNotes). */
     void setBandKitNotes (Slot slot, const std::vector<int>& notes) { bandProcessor->setKitNotes ((BandProcessor::Part) partOf (slot), notes); }
     void setBandNoteCeiling (Slot slot, int highest) { bandProcessor->setNoteCeiling ((BandProcessor::Part) partOf (slot), highest); }
+    /** The lowest note a band instrument's plugin plays (0: no limit); lower notes are played octaves higher. */
+    void setBandNoteFloor (Slot slot, int lowest) { bandProcessor->setNoteFloor ((BandProcessor::Part) partOf (slot), lowest); }
     /** The band guitar's plugin is strum-capable (Shreddage's strumming mode): its strokes go to it as strum
         keyswitches on its held voicing, instead of its per-string notes. */
     void setBandGuitarStrummingMode (bool on) { bandProcessor->setStrummingMode (on); }

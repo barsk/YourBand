@@ -109,6 +109,9 @@ namespace
         -43.9 dB, near silent). From F#5 up its keys are keyswitches: F#5 flips the strumming mode, G#5 and A5 strum, and
         so on, so a melody note there is played an octave lower instead. */
     constexpr int kontaktHighestNote = 76;
+    /** The lowest note Shreddage (in Kontakt) plays: D#2 (39), one semitone below the low E string (measured with
+        plugin_probe; the band guitar's own floor in Band.cpp). A lead's lower note (drop D's D2) is played an octave up. */
+    constexpr int kontaktLowestNote = 39;
 
     /** A plugin you add: drums and guitar at the built-in sound's level, a bass at about the known basses' (they
         play loud). */
@@ -1002,8 +1005,11 @@ bool MainComponent::chooseBandInstrument (EngineCore::Slot slot, int choice, boo
                                            && part.choices[(size_t) choice].file.getFileName().startsWithIgnoreCase ("Kontakt"));
     auto playsPlugin = false;
     if (slot == EngineCore::Slot::bandGuitar || isLead (slot))  // (a Kontakt guitar or lead has Shreddage's range)
-        engine.setBandNoteCeiling (slot, choice >= 0 && part.choices[(size_t) choice].file.getFileName().startsWithIgnoreCase ("Kontakt")
-                                         ? kontaktHighestNote : 127);
+    {
+        const auto kontakt = choice >= 0 && part.choices[(size_t) choice].file.getFileName().startsWithIgnoreCase ("Kontakt");
+        engine.setBandNoteCeiling (slot, kontakt ? kontaktHighestNote : 127);
+        engine.setBandNoteFloor (slot, kontakt ? kontaktLowestNote : 0);
+    }
     if (choice >= 0)
     {
         auto& c = part.choices[(size_t) choice];

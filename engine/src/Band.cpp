@@ -248,6 +248,8 @@ BandProcessor::BandProcessor (SharedClock& sharedClock)
     wheelSent.fill (8192);
     for (auto& c : noteCeiling)
         c.store (127);
+    for (auto& f : noteFloor)
+        f.store (0);
 }
 
 void BandProcessor::prepareToPlay (double newSampleRate, int)
@@ -505,7 +507,10 @@ int BandProcessor::kitNote (int part, int note) const
 int BandProcessor::inRange (int part, int pitch) const
 {
     const auto ceiling = noteCeiling[(size_t) part].load();
-    while (pitch > ceiling && pitch - 12 >= 0)
+    const auto floor = noteFloor[(size_t) part].load();
+    while (pitch < floor)
+        pitch += 12;
+    while (pitch > ceiling && pitch - 12 >= floor)
         pitch -= 12;
     return pitch;
 }

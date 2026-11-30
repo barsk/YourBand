@@ -114,6 +114,9 @@ public:
     /** The highest note a part's plugin plays: a note above it is played octaves lower, so it lands in the plugin's range
         (Shreddage in Kontakt plays up to E5 (76); from F#5 up its keys are keyswitches, not notes). 127: no limit. */
     void setNoteCeiling (Part part, int highest) { noteCeiling[(size_t) part].store (juce::jlimit (36, 127, highest)); }
+    /** The lowest note a part's plugin plays: a note below it is played octaves higher (Shreddage in Kontakt starts at
+        D#2 (39), so a lead on it plays a drop D track's low D2 as D3, as the band guitar does). 0: no limit. */
+    void setNoteFloor (Part part, int lowest) { noteFloor[(size_t) part].store (juce::jlimit (0, 60, lowest)); }
     /** How early (seconds) the guitar's notes go to its plugin, when it plays on one: a plugin whose sound builds
         slowly (Kontakt's strummed guitars) is heard late by about that much. */
     void setGuitarAdvance (double seconds) { guitarAdvance.store (juce::jlimit (0.0, 0.2, seconds)); }
@@ -187,6 +190,7 @@ private:
     std::array<std::atomic<bool>, numParts> onPlugin {};  // per part; the keys are always on their plugin
     std::atomic<double> guitarAdvance { 0.0 };
     std::array<std::atomic<int>, numParts> noteCeiling {};  // per part (see setNoteCeiling); set to 127 in the constructor
+    std::array<std::atomic<int>, numParts> noteFloor {};    // per part (see setNoteFloor); 0 from the constructor
     std::atomic<bool> strummingMode { false };
     std::atomic<bool> guitarResync { false };  // the guitar's sound changed: drop what it holds, start from now
     std::array<std::atomic<bool>, 128> drumPluginHas {};  // per note: the drum plugin plays it
