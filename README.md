@@ -16,7 +16,7 @@ Or skip the band visuals, and focus solely on the chords with strumming patterns
 
 Plug in your guitar or any other instrument and play along. Mute unwanted instruments or tracks, select instrument sounds from *real* studio plugins with exquisite quality. All based on open software and free studio plugins. A full studio band, for you, for free (except Virtual Desktop for mixed reality, see below).
 
-<img src="docs/images/band-view.png" alt="The band view: a guitarist, a drummer, a bassist and a keyboardist playing behind the chart" width="900">
+<img src="docs/images/yourband-promo.png" alt="YourBand: the 3D band playing in a real room in mixed reality on Meta Quest 3, with the chord chart in front of it, and the desktop view" width="900">
 
 
 
@@ -51,7 +51,7 @@ amp plugin (e.g. TONE3000) in the same program, so you hear yourself and the ban
 
 <div align="center">
 
-<img src="docs/images/desktop.png" alt="The desktop screen: song info, chord diagrams, strumming pattern, tab and the chart" width="900">
+<img src="docs/images/desktop.png" alt="The desktop screen: song info, chord diagrams, strumming pattern, tab and the chart, with the 3D band behind them" width="900">
 
 *The desktop screen with the built-in demo song: chords, strumming, tab and the chart.*
 

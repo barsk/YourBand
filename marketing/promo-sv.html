@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>YourBand promo (svenska)</title>
+<style>
+  :root {
+    --bg: #111317;
+    --ink: #f4f1ea;
+    --muted: #b9b4aa;
+    --accent: #e9a23b;   /* the app's own orange: the current bar, the chord now */
+    --line: rgba(255,255,255,.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--ink); position: relative; }
+
+  /* the mixed reality shot: the band and the chart in a real room. Source 2560 x 1392, the video area x 72..2486,
+     y 50..1318 (no window bar, no player controls); shown from source x 600 (the guitarist's left edge), at 0.8517 */
+  .hero { position: absolute; left: 560px; top: 0; width: 1360px; height: 1080px; overflow: hidden; }
+  .hero img { position: absolute; width: 2180px; left: -511px; top: -43px; }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, var(--bg) 0px, rgba(17,19,23,0) 90px),
+      linear-gradient(180deg, rgba(17,19,23,.35) 0px, rgba(17,19,23,0) 160px),
+      linear-gradient(0deg, rgba(17,19,23,.55) 0px, rgba(17,19,23,0) 220px);
+  }
+
+  .copy { position: absolute; left: 72px; top: 78px; width: 520px; }
+  .wordmark { font-size: 104px; font-weight: 700; letter-spacing: -2px; line-height: 1; }
+  .wordmark span { color: var(--accent); }
+  .tagline { margin-top: 26px; font-size: 36px; font-weight: 600; line-height: 1.2; }  /* (the Swedish line is longer) */
+  .sub { margin-top: 22px; font-size: 23px; line-height: 1.45; color: var(--muted); width: 470px; }
+
+  .features { margin-top: 40px; list-style: none; display: grid; gap: 18px; width: 470px; }
+  .features li { display: grid; grid-template-columns: 34px 1fr; align-items: start; font-size: 22px; line-height: 1.35; }
+  .features li::before {
+    content: ""; width: 14px; height: 14px; margin-top: 8px; border-radius: 3px; background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(233,162,59,.18);
+  }
+  .features b { font-weight: 600; color: var(--ink); }
+
+  .foot { position: absolute; left: 72px; bottom: 64px; font-size: 20px; color: var(--muted); line-height: 1.6; }
+  .foot .pill {
+    display: inline-block; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--ink); font-weight: 600; margin-right: 10px; background: rgba(255,255,255,.04);
+  }
+  .foot .url { margin-top: 14px; font-weight: 600; color: var(--ink); letter-spacing: .2px; }
+
+  .chip {
+    position: absolute; padding: 8px 16px; border-radius: 999px; font-size: 19px; font-weight: 600;
+    background: rgba(17,19,23,.72); border: 1px solid var(--line); backdrop-filter: blur(6px);
+  }
+  .chip i { font-style: normal; color: var(--accent); margin-right: 8px; }
+  .chip.mr { right: 48px; top: 40px; }
+
+  /* the desktop view, as a card over the lower right corner */
+  .desk { position: absolute; right: 52px; bottom: 56px; width: 600px; }
+  .desk .frame {
+    border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.22);
+    box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 8px rgba(17,19,23,.55);
+  }
+  .desk img { display: block; width: 100%; }
+  .desk .label {
+    display: inline-block; margin-bottom: 12px; padding: 8px 16px; border-radius: 999px; font-size: 19px; font-weight: 600;
+    background: rgba(17,19,23,.82); border: 1px solid var(--line);
+  }
+  .desk .label i { font-style: normal; color: var(--accent); margin-right: 8px; }
+</style>
+</head>
+<body>
+  <div class="hero"><img src="mr.png" alt=""></div>
+
+  <div class="chip mr"><i>●</i>Mixed reality på Meta Quest 3</div>
+
+  <div class="copy">
+    <div class="wordmark">Your<span>Band</span></div>
+    <div class="tagline">Ett helt band som spelar<br>vilken låt som helst med dig.</div>
+    <div class="sub">Trummor, bas, keyboard och gitarr spelar låten med dig, på riktiga studioplugin, på skärmen eller i ditt eget rum.</div>
+    <ul class="features">
+      <li><span><b>Importera vilken låt som helst</b>: en Guitar Pro-fil, eller ackord och tabulatur från Ultimate Guitar</span></li>
+      <li><span><b>Ackord, kompmönster, tabulatur och sångtext</b> på skärmen medan låten spelas</span></li>
+      <li><span><b>Koppla in din gitarr</b>: ditt förstärkarljud och bandet, tillsammans</span></li>
+      <li><span><b>Gratis studioplugin</b>: ett helt band, helt gratis</span></li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <span class="pill">Gratis</span><span class="pill">Windows 10 / 11</span><span class="pill">v1.0.1</span>
+    <div class="url">github.com/barsk/YourBand</div>
+  </div>
+
+  <div class="desk">
+    <div class="label"><i>●</i>…eller på skrivbordet</div>
+    <div class="frame"><img src="desktop.png" alt=""></div>
+  </div>
+</body>
+</html>
