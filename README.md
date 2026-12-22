@@ -119,9 +119,9 @@ Kontakt then shows up as a VST3 plugin for the application.
 
 <div align="center">
 
-<img src="docs/images/control-panel.png" alt="The control panel: audio device, guitar input, band style, a row for every instrument with its track, plugin, mute, solo, volume and pan" width="560">
+<img src="docs/images/control-panel.png" alt="The control panel: audio device, guitar input, band style, a row for every instrument with its track, plugin, mute, solo, volume and pan, and the band's master volume" width="560">
 
-*The control panel (`C`): a row per instrument with the song's track it plays, its plugin and its mixer controls: mute, solo, volume and pan.*
+*The control panel (`C`): a row per instrument with the song's track it plays, its plugin and its mixer controls: mute, solo, volume and pan. The master volume sets the whole band against your own guitar.*
 
 </div>
 
