@@ -189,6 +189,11 @@ private:
     std::map<juce::String, float> stagePans;  // per instrument: the pan of its musician's place on stage (the game's)
     juce::TextButton stagePanButton { "Pan from stage" };
     std::array<juce::Label, 4> mixHeads;  // above the rows' mute, solo, volume and pan
+    juce::Label masterLabel { {}, "Master volume" };
+    juce::Slider masterKnob;  // the whole band against your guitar: one setting for every song ("bandVolume" in the settings)
+    void setUpMaster();
+    void setUpKnob (juce::Slider&);
+    void setUpVolumeKnob (juce::Slider&);
     bool mixChanged = false;  // the song's mix to keep (from the timer: not at every step of a knob)
     void setUpMixer (InstrumentRow&);
     /** An instrument's mix in the open song (a song not mixed yet: at the level its fader had before, from stage). */

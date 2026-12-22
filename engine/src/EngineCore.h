@@ -124,6 +124,9 @@ public:
     bool setPan (const juce::String& part, float pan);
     bool setMuted (const juce::String& part, bool muted);
     float fader (const juce::String& part) const;
+    /** The level of the whole band together, the count-in too (1: as mixed, up to 2): to set it against your guitar, which
+        does not go through it. */
+    void setBandVolume (float level);
 
     Latency latency() const;
     double cpuLoad() const { return deviceManager.getCpuUsage(); }

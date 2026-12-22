@@ -47,7 +47,7 @@ amp plugin (e.g. TONE3000) in the same program, so you hear yourself and the ban
   for your guitar and switches its presets with a hotkey `T`, any USB game controller or a VR controller. An external ordinary amp can also be used.
 - **A 3D band** (an optional download). Four musicians play their instruments behind the chart (`V` hides or shows them): the drummer's sticking on the drums and cymbals, the guitarist's fingers on the real frets, the bassist's plucks, the keyboardist's keys.
 - **Mixed reality.** In VR (Quest 3 through Virtual Desktop) the band stands in your room and the chart hangs on a board like a music stand; you place them with the controllers.
-- **A real mixer.** Mute, solo, volume and pan per instrument (pan follows the musicians' places on stage), and a sound of its own for every instrument, playstyle and song.
+- **A real mixer.** Mute, solo, volume and pan per instrument (pan follows the musicians' places on stage), a master volume for the band against your own guitar, and a sound of its own for every instrument, playstyle and song.
 
 <div align="center">
 

@@ -260,8 +260,9 @@ with a bar of count-in on sticks; after a pause the band plays on from where it 
   by the game per style, the built-in guitar 1.75 (a DI sound, not measured) or the guitar plugin's own),
   then the instrument row's mixer channel (docs/instrument-tracks.md, step 8): M (mute), S (solo: only the soloed
   band instruments play; your guitar always does), a volume knob (0 dB is the balanced mix, up to +6 dB;
-  double-click for 0 dB again) and a pan knob, then a soft limiter on the band's sum (peaks above 0.7 bend towards
-  1). Volume, pan and mute are kept with the song (its `.sounds` file, `mix`), solo is not; a song not mixed yet
+  double-click for 0 dB again) and a pan knob, then the *Master volume* knob under the rows (the whole band and its count-in
+  against your guitar, which does not go through it; `bandVolume` in the settings, the same for every song) and a soft
+  limiter on the band's sum (peaks above 0.7 bend towards 1). Volume, pan and mute are kept with the song (its `.sounds` file, `mix`), solo is not; a song not mixed yet
   starts at the levels the faders had before (`fader.<part>` in the settings). Pan is equal power with the middle
   at the part's level (a side up to +3 dB). An instrument pans from its musician's place on stage as the audience
   hears it (the game's `stage`: 45 degrees off the middle is all to one side; the rhythm guitar about -0.43, the

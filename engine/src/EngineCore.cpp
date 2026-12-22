@@ -212,6 +212,12 @@ float EngineCore::fader (const juce::String& part) const
     return i < 0 ? 0.0f : faderLevels[(size_t) i];
 }
 
+void EngineCore::setBandVolume (float level)
+{
+    if (bandBus != nullptr)  // none after shutdown
+        static_cast<GainProcessor*> (bandBus->getProcessor())->setGain (juce::jlimit (0.0f, 2.0f, level));
+}
+
 juce::String EngineCore::loadBandInstrument (Slot slot, const juce::File& pluginFile)
 {
     if (! pluginFile.exists())

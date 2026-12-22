@@ -508,6 +508,7 @@ MainComponent::MainComponent (const EngineOptions& startOptions)
         log ("Mix: every instrument panned from its place on stage");
     };
     addAndMakeVisible (stagePanButton);
+    setUpMaster();
     showMix();
 
     // footswitch: buttons 1 and 2 step through the tone presets here; the others are the game's to act on
@@ -637,6 +638,7 @@ MainComponent::~MainComponent()
     for (auto& row : instrumentRows)
         for (auto* knob : { &row.volume, &row.pan })
             knob->setLookAndFeel (nullptr);
+    masterKnob.setLookAndFeel (nullptr);
     saveSettings();
     importWindow.reset();  // (stops a running import)
     windows.clear();  // editors go before their plugins
@@ -1543,22 +1545,9 @@ void MainComponent::setUpMixer (InstrumentRow& row)
     row.solo.setTooltip ("Solo: only the soloed instruments of the band play (and your guitar); not kept");
     row.solo.onClick = [this] { applyMutes(); };
 
-    if (knobLook == nullptr)
-        knobLook = std::make_unique<KnobLook>();
     row.pan.getProperties().set ("bipolar", true);
-    for (auto* knob : { &row.volume, &row.pan })
-    {
-        knob->setLookAndFeel (knobLook.get());
-        knob->setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-        knob->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-        knob->setPopupDisplayEnabled (true, true, this);
-    }
-    row.volume.setRange (0.0, 2.0, 0.01);
-    row.volume.setDoubleClickReturnValue (true, 1.0);  // back to the level the band plays it at (0 dB)
-    row.volume.textFromValueFunction = [] (double v)
-    {
-        return v < 0.001 ? juce::String ("off") : juce::String (juce::Decibels::gainToDecibels (v), 1) + " dB";
-    };
+    setUpKnob (row.pan);
+    setUpVolumeKnob (row.volume);
     row.volume.onValueChange = [this, r]
     {
         songMix (*r).volume = (float) r->volume.getValue();
@@ -1583,6 +1572,45 @@ void MainComponent::setUpMixer (InstrumentRow& row)
     };
     for (auto* c : std::initializer_list<juce::Component*> { &row.mute, &row.solo, &row.volume, &row.pan })
         addAndMakeVisible (*c);
+}
+
+void MainComponent::setUpKnob (juce::Slider& knob)
+{
+    if (knobLook == nullptr)
+        knobLook = std::make_unique<KnobLook>();
+    knob.setLookAndFeel (knobLook.get());
+    knob.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    knob.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    knob.setPopupDisplayEnabled (true, true, this);
+}
+
+void MainComponent::setUpVolumeKnob (juce::Slider& knob)
+{
+    setUpKnob (knob);
+    knob.setRange (0.0, 2.0, 0.01);
+    knob.setDoubleClickReturnValue (true, 1.0);  // back to the level the band plays at (0 dB)
+    knob.textFromValueFunction = [] (double v)
+    {
+        return v < 0.001 ? juce::String ("off") : juce::String (juce::Decibels::gainToDecibels (v), 1) + " dB";
+    };
+}
+
+void MainComponent::setUpMaster()
+{
+    setUpVolumeKnob (masterKnob);
+    masterKnob.onValueChange = [this]
+    {
+        const auto level = masterKnob.getValue();
+        engine.setBandVolume ((float) level);
+        masterKnob.setTooltip ("Master volume: " + masterKnob.getTextFromValue (level) + ". The whole band, in every song; not your guitar");
+        if (! engine.isSilent())  // (a test run leaves your settings as they are)
+            settings->setValue ("bandVolume", level);
+    };
+    masterKnob.setValue (juce::jlimit (0.0, 2.0, settings->getDoubleValue ("bandVolume", 1.0)), juce::dontSendNotification);
+    masterKnob.onValueChange();
+    masterLabel.setJustificationType (juce::Justification::centredRight);
+    addAndMakeVisible (masterLabel);
+    addAndMakeVisible (masterKnob);
 }
 
 Mix& MainComponent::songMix (const InstrumentRow& row)
@@ -1872,8 +1900,14 @@ void MainComponent::resized()
         part.box.setBounds (row.withTrimmedRight (6).withSizeKeepingCentre (row.getWidth() - 6, 28));
         r.removeFromTop (2);
     }
-    row = r.removeFromTop (28);
-    stagePanButton.setBounds (row.removeFromRight (140));
+    // the whole band's volume, under the rows' volumes; and the pans' button
+    row = r.removeFromTop (32);
+    auto master = row.removeFromRight (mixerWidth);
+    master.removeFromRight (40 + 4);  // (no pan)
+    masterKnob.setBounds (master.removeFromRight (40));
+    masterLabel.setBounds (juce::Rectangle<int> (row.getRight() - 60, row.getY(), master.getRight() - row.getRight() + 60, row.getHeight()));
+    row.removeFromRight (60 + 6);
+    stagePanButton.setBounds (row.removeFromRight (140).withSizeKeepingCentre (140, 28));
 
     r.removeFromTop (4);
 

@@ -294,6 +294,8 @@ Per instrument (rhythm guitar, bass, keys, drums, lead guitar, instrument 1): mu
 balanced mix, up to +6 dB) and a pan knob. Solo silences the other *band* parts, never your guitar. Pan is equal power;
 until you turn a knob an instrument pans from its musician's place on stage as the audience hears it (the game's `stage`
 message, 45 degrees off centre being fully to one side). Volume, pan and mute are kept per song; solo is not.
+*Master volume*, under the rows, is the level of the band's bus: every instrument and the count-in, not your guitar, which
+goes past it. It is one setting for all songs (`bandVolume` in the engine's settings).
 
 ### 4.7 Sounds per song
 
