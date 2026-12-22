@@ -243,7 +243,7 @@ Everything the audio thread reads that the message thread can change is either a
   thread adopts it at the start of the next block (resetting its cursors). Old scores are freed by the message thread
   once neither `pending` nor `inUse` points at them. A `Score` is read-only once the band has it.
 - **The transport.** `play`, `pause`, `seek` and `speed` are `Command`s pushed to a FIFO and applied at the start of
-  the next block.
+  the next block. A `play` or a `seek` into held notes starts them there (`startHeldNotes`: keys, leads and bass).
 - **Settings** such as which part is on a plugin, mute, the guitar's advance and its strumming mode are atomics.
 
 The band is rendered in the audio callback today. [plan.md](plan.md#architecture) describes moving it to its own

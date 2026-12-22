@@ -163,6 +163,10 @@ private:
     /** A part's pitch wheel to a bend (semitones), if it is not there already. */
     void sendWheel (int part, float semitones, int sample, juce::MidiBuffer&);
     void emit (const BandNote&, double dueAt, int sample, juce::MidiBuffer&);
+    /** The held notes that began before a position and sound on past it, started there: after a jump, or playing on from a
+        pause (a synth chord may last a minute, and would be silent until the next one). The keys, the leads and the bass;
+        a drum hit or a guitar string struck before is not struck again. */
+    void startHeldNotes (double position, double rate, int sample, juce::MidiBuffer&);
     /** A note as the part's plugin gets it: in the plugin's range (octaves down from above its ceiling). */
     int inRange (int part, int pitch) const;
     /** A chord note of the held voicing as the guitar plugin gets it: folded into its range, low and high. */
@@ -202,6 +206,7 @@ private:
     const Score* playingScore = nullptr;
     bool playing = false;
     double quarter = 0.0, speed = 1.0, countInUntil = 0.0, countInLength = 0.0;
+    double heldFrom = 0.0;  // where playing starts, until the notes held there have been started (startHeldNotes); then none
     size_t cursor = 0, guitarCursor = 0, voicingCursor = 0, strokeCursor = 0, pickCursor = 0, spanCursor = 0;
     std::array<size_t, numParts> wheelCursor {};  // per part: its next wheel point
     std::array<int, numParts> wheelSent {};  // per part: the wheel's value last sent (8192: the middle)

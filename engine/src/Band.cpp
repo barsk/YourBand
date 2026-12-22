@@ -244,7 +244,7 @@ BandProcessor::BandProcessor (SharedClock& sharedClock)
                                         .withOutput ("Guitar", juce::AudioChannelSet::mono(), true)),
       clock (sharedClock)
 {
-    countInUntil = none;
+    countInUntil = heldFrom = none;
     wheelSent.fill (8192);
     for (auto& c : noteCeiling)
         c.store (127);
@@ -425,6 +425,7 @@ void BandProcessor::apply (const Command& c, juce::MidiBuffer& midi)
         case Command::play:
             releaseAll (midi);
             quarter = c.a - c.b;
+            heldFrom = c.a;
             countInLength = c.b;
             countInUntil = c.b > 0.0 ? c.a : none;
             cursor = firstNoteFrom (c.a);
@@ -444,7 +445,7 @@ void BandProcessor::apply (const Command& c, juce::MidiBuffer& midi)
             break;
         case Command::seek:
             releaseAll (midi);
-            quarter = c.a;
+            quarter = heldFrom = c.a;
             countInUntil = none;
             cursor = firstNoteFrom (c.a);
             guitarCursor = firstGuitarNoteFrom (c.a);
@@ -553,6 +554,20 @@ void BandProcessor::emit (const BandNote& note, double time, int at, juce::MidiB
     {
         guitarVoice.noteOn (note.pitch, note.velocity, at);
         addOff ({ guitar, note.pitch, 0, time + note.length });
+    }
+}
+
+void BandProcessor::startHeldNotes (double position, double rate, int sample, juce::MidiBuffer& midi)
+{
+    for (const auto& note : playingScore->notes)
+    {
+        if (note.at >= position - 1.0e-9)
+            break;  // (in time order)
+        if (note.part == drums || note.part == guitar || playsKit[(size_t) note.part].load())
+            continue;
+        const auto left = note.at + note.length * (note.part == bass ? 0.95 : 1.0) - position;  // (as emit lets it go)
+        if (left > 0.1 * rate)  // the last tenth of a second would only be a blip
+            emit (note, note.at, sample, midi);
     }
 }
 
@@ -675,6 +690,11 @@ void BandProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
                     return true;
             return false;
         };
+        if (heldFrom < q1)  // (never while it is none; after a count-in, at its end)
+        {
+            startHeldNotes (heldFrom, rate, offsetOf (juce::jmax (q0, heldFrom)), midi);
+            heldFrom = none;
+        }
         while (cursor < s->notes.size() && s->notes[cursor].at < q1)
         {
             const auto& note = s->notes[cursor++];

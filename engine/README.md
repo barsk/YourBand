@@ -116,6 +116,8 @@ page keeps its guitarist on that strumming (Default) unless you choose the track
 
 Play from the game (Space) or the footswitch. Playing from the start, or from wherever you moved to, begins
 with a bar of count-in on sticks; after a pause the band plays on from where it stopped.
+Wherever it starts, a note of the keys, a lead or the bass that began before and is held past that point sounds from there
+(a synth chord may last a minute); a drum hit or a guitar string struck before is not struck again.
 
 - The game writes the parts (`game/Assets/YourBand/Core/Band/Arranger.cs`) in one of three styles:
   Ballad (the default below 120 BPM), Rock and Pop. B switches style in the game.
