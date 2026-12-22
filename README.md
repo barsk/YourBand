@@ -76,7 +76,7 @@ engine (`Engine\YourBand Engine.exe`) by itself. Nothing else needs installing f
 the game and the engine; the band plays on plugins you install yourself. Without any plugins the band plays its built-in sounds: a synthesized drum kit, bass and guitar. The keyboards have no built-in sound, so they are silent until Numa Player is installed. The plugins are what make it sound like a real band, so install them next. 
 
 **The 3D band is a separate, optional download** (about 100 MB): the Releases page has a *band pack* zip.
-Unzip it into the release folder (the one with `Game` and `Engine` in it); it adds `Game\Band\band.bundle`, and the band now shows when the game starts (`V` hides it).
+Unzip it into the release folder (the one with `Game` and `Engine` in it); it adds `Game\Band\band.bundle`, and the band now shows when the game starts (`V` hides it, and the game remembers that).
 Without it the game is exactly the same, minus the band view: the music, the chart and the audio band do not need it.
 
 ### 3. Install the plugins
@@ -214,7 +214,7 @@ The band plays the song in one of the playstyles (Ballad, Rock or Pop), with the
 | `Tab`                   | the tab panel shows the next track the band plays                |
 | `M`                     | toggle the tracks overview, bar by bar; click a bar to go there  |
 | `B` / `P`               | the next band playstyle / strumming pattern                      |
-| `V` / `X`               | toggle the 3D band (shown at start) / VR mode                    |
+| `V` / `X`               | toggle the 3D band (remembered at the next start) / VR mode      |
 | `C` / `T`               | the control panel / your guitar's tone (if using the amp plugin) |
 | `H`                     | help                                                             |
 

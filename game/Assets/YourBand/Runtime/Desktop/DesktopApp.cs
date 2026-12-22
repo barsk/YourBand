@@ -171,12 +171,13 @@ namespace YourBand.Runtime.Desktop
             vr = gameObject.AddComponent<VrMode>();
             vr.Commanded += Execute;
             Load(songIndex);
-            // the band is on from the start where the band pack is installed (V hides it); -view chart starts with the chart
-            // alone, as screenshots (-shot) do
+            // the band is on from the start where the band pack is installed, unless it was hidden (V) last time; -view chart
+            // starts with the chart alone, as screenshots (-shot) do
             var view = Arg("-view");
+            rememberBandView = view == null && Arg("-shot") == null;
             if (view == "band")
                 SetBandView(true);
-            else if (view != "chart" && Arg("-shot") == null && (Application.isEditor || File.Exists(BandStage.PackPath)))
+            else if (rememberBandView && PlayerPrefs.GetInt(BandViewKey, 1) == 1 && (Application.isEditor || File.Exists(BandStage.PackPath)))
                 SetBandView(true, quiet: true);
             if (args.Contains("-vr"))
                 SetVr(true);
@@ -215,6 +216,8 @@ namespace YourBand.Runtime.Desktop
 
         string songPath;  // the song file being played (null: the demo)
         const string LastSongKey = "song.last";  // PlayerPrefs: the file name of the song open last, opened again at the next start
+        const string BandViewKey = "view.band";  // PlayerPrefs: whether the 3D band is shown (V), as at the next start
+        bool rememberBandView;  // whether V is remembered (not in a run told its view, or a test)
         bool rememberSong;  // whether opening a song is remembered (not in a run told its song, or a test)
         string requestedSong;  // the song file on the command line (-song), first in the list
 
@@ -648,6 +651,20 @@ namespace YourBand.Runtime.Desktop
             Debug.Log("YourBand: " + (on ? "band view" : "chart view"));
         }
 
+        /// <summary>
+        /// V: the band shown or hidden, now and at the next start. Not in VR, where the band is shown for its own sake, nor
+        /// when there is no band to show (the band pack may be installed later).
+        /// </summary>
+        void ToggleBandView()
+        {
+            var on = !bandView;
+            SetBandView(on);
+            if (!rememberBandView || vr.Active || bandView != on)
+                return;
+            PlayerPrefs.SetInt(BandViewKey, on ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         /// <summary>VR mode: the band in your room and the chart on a board, in the headset; or the desktop.</summary>
         void SetVr(bool on)
         {
@@ -810,7 +827,7 @@ namespace YourBand.Runtime.Desktop
                         link.Send(EngineProtocol.ShowWindow(command == Command.ControlPanel ? "controlPanel" : "guitar"));
                     }
                     break;
-                case Command.BandView: SetBandView(!bandView); break;
+                case Command.BandView: ToggleBandView(); break;
                 case Command.Vr:
                     // starting XR makes the input system see the keyboard again, and a key still down counts as
                     // pressed once more: a second X within a few seconds is that, not the user

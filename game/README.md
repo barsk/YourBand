@@ -155,7 +155,7 @@ Command line:
 | `-engineargs "..."` | more for the started engine's command line, for example `"--silent --record band.wav"` |
 | `-style Rock` | start in that band style |
 | `-parts drums,bass` | give the band only those parts (to check them one at a time) |
-| `-view band`, `-view chart` | start in the band view, or with the chart alone (without either: the band where the band pack is installed); `-cam guitarist` (or `drummer`, `bassist`, `keyboardist`, with `:left`, `:right`, `:hands`, `:above`; the drummer also `:feet`, `:kick`, `:kickl`, `:kit`, `:kitl`) frames one musician |
+| `-view band`, `-view chart` | start in the band view, or with the chart alone (without either: the band where the band pack is installed, unless `V` hid it last time; with either, `V` is not remembered); `-cam guitarist` (or `drummer`, `bassist`, `keyboardist`, with `:left`, `:right`, `:hands`, `:above`; the drummer also `:feet`, `:kick`, `:kickl`, `:kit`, `:kitl`) frames one musician |
 | `-nochart`, `-nopanels` | screenshots without the chart, or without the panels |
 | `-guitarplays` | the band guitarist plays in screenshots (there is no engine to say so) |
 | `-bandlog` | the musicians log what they play |
