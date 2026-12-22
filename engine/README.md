@@ -306,7 +306,8 @@ python tools\switch_session.py <out-folder>
 
 `switch_session.py` plays a made-up song on a silent engine without the game and switches the band's bass
 between its plugins every 3.5 s: the band should play on through every switch. `--snapshot <file.png>`
-makes the engine save a picture of its control panel 3 s after it starts. `--connect-test <instrument>:<track
+makes the engine save a picture of its control panel 3 s after it starts; with `--silent-channels 10` the pretend
+interface says it has that many inputs and outputs, to see the panel as it is with a big one. `--connect-test <instrument>:<track
 index>` picks a track in an instrument's row 6 s after the start, as you would (`instrument1:0`; -1 for the default part),
 and with `--snapshot` saves `<file>.connect.png` of the panel after it. (Passing several engine options through the game's
 `-engineargs` from Windows PowerShell 5.1: put the whole value in quotes inside the string, `'"--silent --snapshot x.png"'`;
@@ -372,6 +373,7 @@ CPU at 64 samples, peaks 6-18 %. A new sound plays at full level 100 ms after th
 | `src/NumaKeys.*` | Numa Player states for a sound |
 | `src/GameLink.*` | The connection to the game (TCP on 127.0.0.1:47800, JSON lines) |
 | `src/SharedClock.*` | The clock in shared memory |
+| `src/DeviceSelector.*` | The panel's audio device settings: JUCE's selector, its channel lists kept to three rows |
 | `src/SilentDevice.*` | The pretend audio interface for `--silent` |
 | `src/SoundStore.*` | The band's sounds kept per song and per band style (JSON files under `%APPDATA%\YourBand`) |
 | `src/Processors.*` | Small processors: the mixer's volume controls and the limiter |

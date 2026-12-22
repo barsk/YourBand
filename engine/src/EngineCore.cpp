@@ -80,10 +80,10 @@ juce::String EngineCore::openDevice (const juce::XmlElement* saved)
     return error;
 }
 
-juce::String EngineCore::openSilentDevice (const juce::File& recording)
+juce::String EngineCore::openSilentDevice (const juce::File& recording, int channels)
 {
     silent = true;
-    deviceManager.addAudioDeviceType (std::make_unique<SilentDeviceType> (recording));
+    deviceManager.addAudioDeviceType (std::make_unique<SilentDeviceType> (recording, channels));
     deviceManager.setCurrentAudioDeviceType (SilentDeviceType::typeName, true);
     auto setup = deviceManager.getAudioDeviceSetup();
     setup.inputDeviceName = setup.outputDeviceName = SilentDeviceType::deviceName;

@@ -6,6 +6,7 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
+#include "DeviceSelector.h"
 #include "EngineCore.h"
 #include "Footswitch.h"
 #include "GameLink.h"
@@ -23,6 +24,7 @@ namespace gt
 struct EngineOptions
 {
     bool silent = false;       // --silent: no audio interface, real time kept by a pretend one
+    int silentChannels = 2;    // --silent-channels <n>: with --silent, how many inputs and outputs the pretend one says it has (tests of the panel)
     juce::File recording;      // --record <file.wav>: with --silent, what the engine plays
     double runFor = 0.0;       // --run-for <seconds>: quit after that long (0: run until closed)
     int parent = 0;            // --parent <process id>: started by the game; hidden, and gone with the game
@@ -45,6 +47,7 @@ public:
     ~MainComponent() override;
 
     void resized() override;
+    void childBoundsChanged (juce::Component*) override;
     void paint (juce::Graphics&) override;
 
 private:
@@ -89,7 +92,7 @@ private:
     GameLink game;
     std::unique_ptr<ParentWatch> parentWatch;
 
-    std::unique_ptr<juce::AudioDeviceSelectorComponent> selector;
+    std::unique_ptr<DeviceSelector> selector;
     juce::Label songLabel { {}, "Song" }, inputLabel { {}, "Guitar input" }, styleLabel { {}, "Band style" };
     juce::ComboBox styleBox;  // the game's band playstyles, the one playing; choosing one asks the game to play it
     juce::ComboBox songBox, inputBox, presetBox;  // songBox: the game's songs, the one open; choosing one asks the game to open it

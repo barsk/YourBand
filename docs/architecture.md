@@ -190,6 +190,7 @@ musician's arm can start moving before the note sounds.
 | `NumaKeys.*` | Numa Player states for a named sound |
 | `ImportWindow.*` | The control panel's import window (runs `songtool`) |
 | `Footswitch.*` | HID game-controller reader (500 Hz) |
+| `DeviceSelector.*` | The control panel's audio device settings (JUCE's, with short channel lists) |
 | `SilentDevice.*` | A pretend audio interface that keeps real time (for `--silent`) |
 | `ParentWatch.*` | Closes the engine when the game that started it is gone |
 | `WindowFront.*` | Lets the engine's windows come in front of the game |

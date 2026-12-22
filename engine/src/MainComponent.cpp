@@ -318,6 +318,8 @@ EngineOptions EngineOptions::fromCommandLine (const juce::StringArray& args)
     {
         if (args[i] == "--silent")
             o.silent = true;
+        else if (args[i] == "--silent-channels" && i + 1 < args.size())
+            o.silentChannels = args[++i].getIntValue();
         else if (args[i] == "--record" && i + 1 < args.size())
             o.recording = juce::File::getCurrentWorkingDirectory().getChildFile (args[++i].unquoted());
         else if (args[i] == "--run-for" && i + 1 < args.size())
@@ -391,12 +393,12 @@ MainComponent::MainComponent (const EngineOptions& startOptions)
 
     // audio device
     auto saved = settings->getXmlValue ("devices");
-    if (const auto error = options.silent ? engine.openSilentDevice (options.recording) : engine.openDevice (saved.get()); error.isNotEmpty())
+    if (const auto error = options.silent ? engine.openSilentDevice (options.recording, options.silentChannels) : engine.openDevice (saved.get()); error.isNotEmpty())
         log ("Audio device: " + error);
     if (options.silent)
         log ("Silent: no audio interface" + (options.recording != juce::File() ? ", recording to " + options.recording.getFullPathName() : juce::String()));
     log (engine.deviceSummary());
-    selector = std::make_unique<juce::AudioDeviceSelectorComponent> (engine.devices(), 1, 2, 2, 2, false, false, false, false);
+    selector = std::make_unique<DeviceSelector> (engine.devices());
     addAndMakeVisible (*selector);
 
     // the game's songs (it sends the list when it connects and whenever it opens one)
@@ -571,7 +573,7 @@ MainComponent::MainComponent (const EngineOptions& startOptions)
             juce::MessageManager::callAsync ([] { juce::JUCEApplication::getInstance()->systemRequestedQuit(); });
     }
 
-    setSize (900, 920);
+    setSize (900, 960);
     startTimerHz (4);
 
     if (options.importTest.isNotEmpty())
@@ -1803,10 +1805,18 @@ void MainComponent::paint (juce::Graphics& g)
     g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
 }
 
+void MainComponent::childBoundsChanged (juce::Component* child)
+{
+    // another audio device, with more or fewer settings: what is below them moves (the log has the rest of the height)
+    if (child == selector.get() && ! getLocalBounds().isEmpty())
+        resized();
+}
+
 void MainComponent::resized()
 {
     auto r = getLocalBounds().reduced (10);
-    selector->setBounds (r.removeFromTop (300));
+    selector->setBounds (r.withHeight (selector->getHeight()));
+    r.removeFromTop (selector->getHeight());  // (as high as the device's settings need)
     r.removeFromTop (6);
 
     // the song

@@ -8,17 +8,18 @@ namespace
     class SilentDevice final : public juce::AudioIODevice, private juce::Thread
     {
     public:
-        SilentDevice (juce::File file)
+        SilentDevice (juce::File file, int numChannels)
             : juce::AudioIODevice (SilentDeviceType::deviceName, SilentDeviceType::typeName),
               juce::Thread ("Silent audio device"),
-              recording (std::move (file))
+              recording (std::move (file)), channels (numChannels)
         {
         }
 
         ~SilentDevice() override { close(); }
 
-        juce::StringArray getOutputChannelNames() override { return { "Left", "Right" }; }
-        juce::StringArray getInputChannelNames() override { return { "Input 1", "Input 2" }; }
+        juce::StringArray getOutputChannelNames() override { return channels == 2 ? juce::StringArray { "Left", "Right" } : names ("Output "); }
+        juce::StringArray getInputChannelNames() override { return names ("Input "); }
+        bool hasControlPanel() const override { return channels > 2; }
         juce::Array<double> getAvailableSampleRates() override { return { 48000.0 }; }
         juce::Array<int> getAvailableBufferSizes() override { return { 64 }; }
         int getDefaultBufferSize() override { return 64; }
@@ -26,9 +27,9 @@ namespace
         juce::String open (const juce::BigInteger& inputs, const juce::BigInteger& outputs, double, int) override
         {
             activeInputs = inputs;
-            activeInputs.setRange (2, activeInputs.getHighestBit() + 1, false);
+            activeInputs.setRange (channels, activeInputs.getHighestBit() + 1, false);
             activeOutputs = outputs;
-            activeOutputs.setRange (2, activeOutputs.getHighestBit() + 1, false);
+            activeOutputs.setRange (channels, activeOutputs.getHighestBit() + 1, false);
             isOpenNow = true;
             return {};
         }
@@ -81,6 +82,14 @@ namespace
         int getInputLatencyInSamples() override { return block; }
 
     private:
+        juce::StringArray names (const juce::String& kind) const
+        {
+            juce::StringArray list;
+            for (int i = 1; i <= channels; ++i)
+                list.add (kind + juce::String (i));
+            return list;
+        }
+
         void run() override
         {
             juce::AudioBuffer<float> inputs (2, block), outputs (2, block);
@@ -113,6 +122,7 @@ namespace
         static constexpr int block = 64;
         static constexpr double rate = 48000.0;
         juce::File recording;
+        const int channels;
         std::unique_ptr<juce::AudioFormatWriter> writer;
         juce::AudioIODeviceCallback* callback = nullptr;
         juce::BigInteger activeInputs, activeOutputs;
@@ -120,14 +130,14 @@ namespace
     };
 }
 
-SilentDeviceType::SilentDeviceType (juce::File file)
-    : juce::AudioIODeviceType (typeName), recording (std::move (file))
+SilentDeviceType::SilentDeviceType (juce::File file, int numChannels)
+    : juce::AudioIODeviceType (typeName), recording (std::move (file)), channels (juce::jmax (2, numChannels))
 {
 }
 
 juce::AudioIODevice* SilentDeviceType::createDevice (const juce::String&, const juce::String&)
 {
-    return new SilentDevice (recording);
+    return new SilentDevice (recording, channels);
 }
 
 } // namespace gt

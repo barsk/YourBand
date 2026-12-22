@@ -62,7 +62,7 @@ public:
         then ASIO4ALL). Returns an error message, or empty on success. */
     juce::String openDevice (const juce::XmlElement* saved);
     /** Instead of an audio interface: a silent one that keeps real time, recording to `recording` if given. */
-    juce::String openSilentDevice (const juce::File& recording);
+    juce::String openSilentDevice (const juce::File& recording, int channels);
     std::unique_ptr<juce::XmlElement> deviceState() const { return deviceManager.createStateXml(); }
     juce::AudioDeviceManager& devices() { return deviceManager; }
     juce::String deviceSummary() const;
