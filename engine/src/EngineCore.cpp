@@ -2,6 +2,8 @@
 
 #include "SilentDevice.h"
 
+#include <algorithm>
+
 namespace gt
 {
 
@@ -380,11 +382,27 @@ void EngineCore::setGuitarInput (int channel)
     connect();
 }
 
-juce::StringArray EngineCore::inputChannelNames() const
+std::vector<std::pair<int, juce::String>> EngineCore::activeInputs() const
 {
+    std::vector<std::pair<int, juce::String>> inputs;
     if (auto* d = deviceManager.getCurrentAudioDevice())
-        return d->getInputChannelNames();
-    return {};
+    {
+        const auto active = d->getActiveInputChannels();
+        const auto names = d->getInputChannelNames();
+        for (int i = 0; i < names.size(); ++i)
+            if (active[i])
+                inputs.emplace_back (i, names[i]);
+    }
+    return inputs;
+}
+
+int EngineCore::guitarInputHeard() const
+{
+    const auto inputs = activeInputs();
+    for (auto& [channel, name] : inputs)
+        if (channel == inputChannel)
+            return channel;
+    return inputs.empty() ? -1 : inputs.front().first;
 }
 
 void EngineCore::connect()
@@ -423,10 +441,14 @@ void EngineCore::connect()
     const auto ins = graph->getTotalNumInputChannels();
     const auto outs = juce::jmin (2, graph->getTotalNumOutputChannels());
 
-    // guitar: the instrument input into its amp
-    if (inputChannel < ins && guitarTone != nullptr)
+    // guitar: the instrument input into its amp. The device hands over its active inputs only, packed from the first: with
+    // inputs 3 and 4 ticked, input 3 is the graph's first
+    const auto inputs = activeInputs();
+    const auto heard = guitarInputHeard();
+    const auto from = (int) std::distance (inputs.begin(), std::find_if (inputs.begin(), inputs.end(), [heard] (auto& i) { return i.first == heard; }));
+    if (from < (int) inputs.size() && from < ins && guitarTone != nullptr)
         for (int c = 0; c < guitarTone->getProcessor()->getTotalNumInputChannels(); ++c)
-            link (input, inputChannel, guitarTone, c);
+            link (input, from, guitarTone, c);
     stereo (guitarTone, output, 0, outs);
 
     // the band: each part's MIDI channel to its instrument plugin

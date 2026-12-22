@@ -1642,10 +1642,9 @@ void MainComponent::showMix()
 void MainComponent::refreshInputs()
 {
     inputBox.clear (juce::dontSendNotification);
-    const auto names = engine.inputChannelNames();
-    for (int i = 0; i < names.size(); ++i)
-        inputBox.addItem (juce::String (i + 1) + ": " + names[i], i + 1);
-    inputBox.setSelectedId (engine.guitarInput() + 1, juce::dontSendNotification);
+    for (auto& [channel, name] : engine.activeInputs())  // (the ticked ones: the device hands over no others)
+        inputBox.addItem (juce::String (channel + 1) + ": " + name, channel + 1);
+    inputBox.setSelectedId (engine.guitarInputHeard() + 1, juce::dontSendNotification);
 }
 
 void MainComponent::refreshPresets()

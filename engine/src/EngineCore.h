@@ -107,7 +107,11 @@ public:
         jack is input 2, channel 1). */
     void setGuitarInput (int channel);
     int guitarInput() const { return inputChannel; }
-    juce::StringArray inputChannelNames() const;
+    /** The device's inputs that are ticked (active), the only ones it hands over: channel (0-based) and name. */
+    std::vector<std::pair<int, juce::String>> activeInputs() const;
+    /** The input the guitar is heard from: the one chosen, or the first active one while that is not ticked (the choice
+        is kept for when it is again); -1 if none is active. */
+    int guitarInputHeard() const;
 
     BandProcessor& band() { return *bandProcessor; }
 

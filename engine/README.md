@@ -27,7 +27,8 @@ The program is `build\Release\gt_engine_artefacts\Release\YourBand Engine.exe`.
 
 1. Close the TONE3000 standalone app first, or you will hear your guitar through both.
 2. Start the engine. It opens Focusrite's ASIO driver at 48 kHz with a 64-sample buffer (change it in the
-   device panel at the top). The guitar input is input 2, the Scarlett Solo's instrument jack.
+   device panel at the top). The guitar input is input 2, the Scarlett Solo's instrument jack; the list
+   shows the inputs ticked under *Active input channels*, and a chosen input that is not ticked gives way to the first that is.
 3. "Guitar tone..." opens the guitar's TONE3000 window. Its saved presets (shared with the standalone app)
    appear in the preset list; choose one there, or step through them with the footswitch.
 4. Footswitch: button 1 next preset, button 2 previous preset. Buttons 3-6 go to the game: play / pause,
