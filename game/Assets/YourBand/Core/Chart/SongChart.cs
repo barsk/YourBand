@@ -93,11 +93,14 @@ namespace YourBand.Core.Chart
         /// a mark in its note's <see cref="TabNote.Technique"/> (x, o, X or O accented, (o) a ghost note), no frets.
         /// </summary>
         public bool IsDrums { get; }
+        /// <summary>The file's track the tab is of (two tracks may have the same name); null for the tab of a song without tracks.</summary>
+        public SongTrack Track { get; }
         readonly IReadOnlyList<IReadOnlyList<BarNote>> notes;
 
-        internal ChartTab(string name, IReadOnlyList<string> tuning, bool isSongTab, IReadOnlyList<IReadOnlyList<BarNote>> barNotes, bool isDrums = false)
+        internal ChartTab(SongTrack track, IReadOnlyList<string> tuning, bool isSongTab, IReadOnlyList<IReadOnlyList<BarNote>> barNotes, bool isDrums = false)
         {
-            Name = name;
+            Track = track;
+            Name = track?.Name ?? "";
             Tuning = tuning;
             IsSongTab = isSongTab;
             notes = barNotes;
@@ -268,7 +271,7 @@ namespace YourBand.Core.Chart
                     rowOfBar.Add(rows.Count - 1);
                 i = j;
             }
-            ShowChordsOf(tabs[0].Name);
+            ShowChordsOf(tabs[0].Track);
         }
 
         // ------------------------------------------------------------ the chords shown
@@ -280,9 +283,9 @@ namespace YourBand.Core.Chart
         /// next, or until a bar nothing plays in. A track that writes no chords at all (a bass, the drums) shows those of the
         /// song's own track. A song with no written chords shows the song's chords.
         /// </summary>
-        public void ShowChordsOf(string trackName)
+        public void ShowChordsOf(SongTrack track)
         {
-            shown = ChordsAsWrittenFor(trackName) ?? chords;
+            shown = ChordsAsWrittenFor(track) ?? chords;
             ChordNames = shown.Select(c => c.Name).Distinct().ToList();
             foreach (var bar in bars)
                 bar.ShownChords.Clear();
@@ -295,11 +298,14 @@ namespace YourBand.Core.Chart
                 }
         }
 
+        /// <summary>The same for the first track of that name.</summary>
+        public void ShowChordsOf(string trackName) => ShowChordsOf(Song.Tracks.FirstOrDefault(t => t.Name == trackName));
+
         /// <summary>The chord the chart shows at a position (null before the first or in a gap).</summary>
         public ChordEvent ChordAt(double quarter) =>
             shown.LastOrDefault(c => c.AtQuarter <= quarter && quarter < c.AtQuarter + c.Quarters);
 
-        List<ChordEvent> ChordsAsWrittenFor(string trackName)
+        List<ChordEvent> ChordsAsWrittenFor(SongTrack track)
         {
             var marked = Song.Tracks.Where(t => t.Chords.Count > 0).ToList();
             if (marked.Count == 0)
@@ -318,7 +324,7 @@ namespace YourBand.Core.Chart
                     soundingBars[t] = plays;
                 }
             }
-            var first = marked.FirstOrDefault(t => t.Name == trackName) ?? marked.FirstOrDefault(t => t.Name == tabs[0].Name);
+            var first = marked.FirstOrDefault(t => t == track) ?? marked.FirstOrDefault(t => t == tabs[0].Track);
             var order = marked.Where(t => t == first).Concat(marked.Where(t => t != first)).ToList();
 
             var result = new List<ChordEvent>();
@@ -369,7 +375,7 @@ namespace YourBand.Core.Chart
         void BuildTabs(Song song)
         {
             var own = song.Riffs.Count > 0 ? song.Tracks.FirstOrDefault(t => song.Riffs.Any(r => r.Name == t.Name)) : null;
-            tabs.Add(new ChartTab(own?.Name ?? "", song.Info.Tuning, true, bars.Select(b => (IReadOnlyList<BarNote>)b.Notes).ToList()));
+            tabs.Add(new ChartTab(own, song.Info.Tuning, true, bars.Select(b => (IReadOnlyList<BarNote>)b.Notes).ToList()));
             foreach (var track in song.Tracks)
             {
                 if (track.SameAs == null && track.Kind == "drums" && track.Notes.Count > 0)
@@ -379,23 +385,9 @@ namespace YourBand.Core.Chart
                 }
                 if (track == own || track.SameAs != null || track.Tuning.Count == 0 || !track.Notes.Any(n => n.StringIndex >= 0))
                     continue;
-                tabs.Add(new ChartTab(track.Name, track.Tuning, false, PerBar(track, track.Notes.Where(n => n.StringIndex >= 0 && n.StringIndex < track.Tuning.Count)
+                tabs.Add(new ChartTab(track, track.Tuning, false, PerBar(track, track.Notes.Where(n => n.StringIndex >= 0 && n.StringIndex < track.Tuning.Count)
                                                                                              .Select(n => (n, TabNoteOf(n))))));
             }
-        }
-
-        /// <summary>
-        /// The indexes (into <see cref="Tabs"/>) of the tabs the TAB panel cycles through: the song's own, and the tab of
-        /// each of the named tracks (the ones the band's instruments play), in the order of <see cref="Tabs"/>.
-        /// </summary>
-        public IReadOnlyList<int> TabsOf(IEnumerable<string> trackNames)
-        {
-            var names = new HashSet<string>(trackNames);
-            var result = new List<int>();
-            for (int i = 0; i < tabs.Count; ++i)
-                if (i == 0 || (tabs[i].Name != "" && names.Contains(tabs[i].Name)))
-                    result.Add(i);
-            return result;
         }
 
         /// <summary>
@@ -480,7 +472,7 @@ namespace YourBand.Core.Chart
                     mark = "(" + mark + ")";
                 return (n, new TabNote { StringIndex = lines.IndexOf(line), Fret = 0, AtQuarter = n.AtQuarter, Quarters = n.Quarters, Technique = mark });
             });
-            return new ChartTab(track.Name, lines, false, PerBar(track, notes), isDrums: true);
+            return new ChartTab(track, lines, false, PerBar(track, notes), isDrums: true);
         }
 
         /// <summary>

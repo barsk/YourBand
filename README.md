@@ -211,7 +211,7 @@ The band plays the song in one of the playstyles (Ballad, Rock or Pop), with the
 | `←` `→` / `PgUp` `PgDn` | a bar / a section back or on                                     |
 | `↑` `↓`                 | practice speed, 5 % steps                                        |
 | `1` `2` `3` `4`         | toggle the song, chords, strumming and tab panels                |
-| `Tab`                   | the tab panel shows the next track the band plays                |
+| `Tab`                   | the tab panel shows the next track, played by the band or not    |
 | `M`                     | toggle the tracks overview, bar by bar; click a bar to go there  |
 | `B` / `P`               | the next band playstyle / strumming pattern                      |
 | `V` / `X`               | toggle the 3D band (remembered at the next start) / VR mode      |

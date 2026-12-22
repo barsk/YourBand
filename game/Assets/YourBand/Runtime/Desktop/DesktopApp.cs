@@ -413,7 +413,7 @@ namespace YourBand.Runtime.Desktop
             arrangement = Arranger.Arrange(chart, style, connections);
             var players = Players();
             screen.Tracks.SetPlayers(players);
-            screen.SetTabTracks(players.Keys.Select(t => t.Name));  // the Tab key: the tracks the band plays
+            screen.SetPlayedTracks(players.Keys.Select(t => BandConnections.Played(chart.Song, t)));  // the TAB panel says of a track that nobody in the band plays it
             var parts = Environment.GetCommandLineArgs().SkipWhile(a => a != "-parts").Skip(1).FirstOrDefault();
             if (parts != null)
             {

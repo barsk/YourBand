@@ -120,22 +120,27 @@ namespace YourBand.Core.Tests
         }
 
         [Test]
-        public void TabsOf_AreTheSongsOwnAndThoseOfTheTracksNamed()
+        public void Tabs_OfTracksWithTheSameName_AreEachTheirOwn()
         {
-            var song = DemoSong.Create();
+            // Don't Stop Believin' has two tracks named "Guitar": each its own tab, and its own chords on the chart
+            var song = new Song();
             var standard = new[] { "E2", "A2", "D3", "G3", "B3", "E4" };
-            var bassTuning = new[] { "E1", "A1", "D2", "G2" };
-            TrackNote Note(int str) => new TrackNote { AtQuarter = 0, Quarters = 1, Pitch = 40, StringIndex = str, Fret = 0 };
-            song.Tracks.Add(new SongTrack { Index = 0, Name = "Rhythm", Kind = "guitar", Tuning = standard.ToList(), Notes = { Note(1) } });
-            song.Tracks.Add(new SongTrack { Index = 1, Name = "Bass", Kind = "bass", Tuning = bassTuning.ToList(), Notes = { Note(1) } });
-            song.Tracks.Add(new SongTrack { Index = 2, Name = "Vocal", Kind = "voice", Tuning = standard.ToList(), Notes = { Note(1) } });
-            song.Tracks.Add(new SongTrack { Index = 3, Name = "Drums", Kind = "drums", Notes = { new TrackNote { AtQuarter = 0, Quarters = 0.5, Pitch = 36 } } });
+            SongTrack Guitar(int index, int fret, string chord) => new SongTrack
+            {
+                Index = index, Name = "Guitar", Kind = "guitar", Tuning = standard.ToList(),
+                Notes = { new TrackNote { AtQuarter = 0, Quarters = 4, Pitch = 64 + fret, StringIndex = 5, Fret = fret } },
+                Chords = { new ChordMarker { AtQuarter = 0, Name = chord } },
+            };
+            song.Tracks.Add(Guitar(0, 3, "G"));
+            song.Tracks.Add(Guitar(1, 8, "C"));
             var chart = new SongChart(song);
-            CollectionAssert.AreEqual(new[] { "", "Rhythm", "Bass", "Vocal", "Drums" }, chart.Tabs.Select(t => t.Name));
-
-            CollectionAssert.AreEqual(new[] { 0 }, chart.TabsOf(new string[0]));  // nothing played: the song's own alone
-            CollectionAssert.AreEqual(new[] { 0, 2, 4 }, chart.TabsOf(new[] { "Drums", "Bass", "Not a track" }));  // in the tabs' order
-            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, chart.TabsOf(new[] { "Rhythm", "Bass", "Vocal", "Drums" }));
+            var tabs = chart.Tabs.Where(t => t.Track != null).ToList();
+            CollectionAssert.AreEqual(song.Tracks, tabs.Select(t => t.Track));
+            CollectionAssert.AreEqual(new[] { 3, 8 }, tabs.Select(t => t.NotesIn(0).Single().Note.Fret));
+            chart.ShowChordsOf(song.Tracks[1]);
+            Assert.AreEqual("C", chart.ChordAt(1).Name);
+            chart.ShowChordsOf(song.Tracks[0]);
+            Assert.AreEqual("G", chart.ChordAt(1).Name);
         }
 
         [Test]

@@ -43,7 +43,7 @@ namespace YourBand.Runtime.UI
         public TrackMatrix Tracks { get; }
         readonly LoadingOverlay loading = new LoadingOverlay();
         int tabIndex;  // which of the chart's tabs the TAB panel shows
-        List<int> cycle = new List<int> { 0 };  // the tabs the Tab key steps through (indexes into the chart's tabs): the song's own, and the tracks the band plays
+        HashSet<SongTrack> played = new HashSet<SongTrack>();  // the tracks the band's instruments play
 
         readonly Label title, artist, status, hint, vrHint;
         readonly VisualElement help, vrHelp;
@@ -130,7 +130,7 @@ namespace YourBand.Runtime.UI
                          ("PgUp / PgDn", "the section before / after"),
                          ("Up / Down", "speed up / slow down by 5%"),
                          ("1  2  3  4", "song, chords, strumming, tab panels"),
-                         ("Tab", "the TAB panel shows the tab of the next track the band plays (Guitar Pro songs); Shift+Tab the one before"),
+                         ("Tab", "the TAB panel shows the next track's tab (Guitar Pro songs), also of one the band does not play; Shift+Tab the one before"),
                          ("P", "next strumming pattern"),
                          ("B", "next band style"),
                          ("V", "band view: the band in 3D behind the chart, or the chart alone"),
@@ -200,39 +200,25 @@ namespace YourBand.Runtime.UI
         }
 
         /// <summary>
-        /// The tracks the band's instruments play: the Tab key steps through the song's own tab and these tracks' tabs only
-        /// (<see cref="SongChart.TabsOf"/>). Called again whenever an instrument is given another track.
+        /// The tracks the band's instruments play. The TAB panel shows every track's tab, and says so of one the band does
+        /// not play (yours to play). Called again whenever an instrument is given another track.
         /// </summary>
-        public void SetTabTracks(IEnumerable<string> trackNames)
+        public void SetPlayedTracks(IEnumerable<SongTrack> tracks)
         {
-            if (chart == null)
-                return;
-            cycle = chart.TabsOf(trackNames).ToList();
-            ShowTabTitle();
+            played = new HashSet<SongTrack>(tracks);
+            if (chart != null)
+                ShowTabTitle();
         }
 
         /// <summary>
-        /// The TAB panel to the next of the tabs the band plays (or the one before): the song's own, then the tabs of the
-        /// tracks its instruments play. From a tab the band does not play (one clicked in the tracks overlay) it goes to
-        /// the next one it plays. Shows the panel if it was hidden. Returns the tab's name, or null if there is only the
-        /// song's own to show.
+        /// The TAB panel to the next of the song's tabs (or the one before), whether the band plays the track or not: the
+        /// song's own, then the file's other tracks written as tab. Shows the panel if it was hidden. Returns the tab's
+        /// name, or null if there is only the song's own to show.
         /// </summary>
         public string StepTab(int step)
         {
-            if (chart == null || cycle.Count == 0)
-                return null;
-            var at = cycle.IndexOf(tabIndex);
-            if (at >= 0 && cycle.Count < 2)
-                return null;
-            int next;
-            if (at >= 0)
-                next = cycle[((at + step) % cycle.Count + cycle.Count) % cycle.Count];
-            else
-            {
-                var after = step > 0 ? cycle.Where(i => i > tabIndex).Cast<int?>().FirstOrDefault() : cycle.Where(i => i < tabIndex).Cast<int?>().LastOrDefault();
-                next = after ?? (step > 0 ? cycle[0] : cycle[cycle.Count - 1]);
-            }
-            return SelectTab(next);
+            var count = chart?.Tabs.Count ?? 0;
+            return count < 2 ? null : SelectTab(((tabIndex + step) % count + count) % count);
         }
 
         /// <summary>The TAB panel shows one of the chart's tabs (shown if it was hidden); its name.</summary>
@@ -251,20 +237,25 @@ namespace YourBand.Runtime.UI
         /// <summary>The chart and the CHORDS panel show the chords as the track of the tab shown has them.</summary>
         void ShowChordsOfTab()
         {
-            chart.ShowChordsOf(chart.Tabs[tabIndex].Name);
+            chart.ShowChordsOf(chart.Tabs[tabIndex].Track);
             Strip.ChordsChanged();
             cards.Clear();
             chordRow.Clear();
         }
 
-        /// <summary>"TAB", the track's name, and which of the tabs the band plays it is (or that the band does not play it).</summary>
+        /// <summary>"TAB", the track's name, which of the tabs it is, and if so that the band does not play it.</summary>
         void ShowTabTitle()
         {
             var shown = chart.Tabs[tabIndex];
-            var at = cycle.IndexOf(tabIndex);
+            var notes = new List<string>();
+            if (chart.Tabs.Count > 1)
+                notes.Add($"{tabIndex + 1} of {chart.Tabs.Count}");
+            if (shown.Track != null && !played.Contains(shown.Track))
+                notes.Add("not played by the band");
+            if (chart.Tabs.Count > 1)
+                notes.Add("Tab for the next");
             panelTitles[Panel.Tab].text = "TAB" + (shown.Name != "" ? " · " + shown.Name : "")
-                                        + (at < 0 ? "  (not played by the band, Tab for the next)"
-                                           : cycle.Count > 1 ? $"  ({at + 1} of {cycle.Count}, Tab for the next)" : "");
+                                        + (notes.Count > 0 ? $"  ({string.Join(", ", notes)})" : "");
         }
 
         /// <summary>
@@ -275,7 +266,7 @@ namespace YourBand.Runtime.UI
         {
             if (chart == null)
                 return null;
-            var index = chart.Tabs.ToList().FindIndex(t => t.Name == track.Name && t.Name != "");
+            var index = chart.Tabs.ToList().FindIndex(t => t.Track == track);
             return index < 0 ? null : SelectTab(index);
         }
 
@@ -319,7 +310,7 @@ namespace YourBand.Runtime.UI
             Tracks.SetSong(chart);
             tab.SetSong(chart);
             tabIndex = 0;
-            cycle = new List<int> { 0 };  // (the band's tracks come with its arrangement: SetTabTracks)
+            played.Clear();  // (they come with the band's arrangement: SetPlayedTracks)
             ShowTabTitle();
             ShowChordsOfTab();
             strum.Show(null, TimeSignature.FourFour);

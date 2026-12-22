@@ -90,6 +90,8 @@ Keys:
 - M: the tracks of a Guitar Pro song bar by bar, as TuxGuitar shows them, over the chart: a row per track (with who
   of the band plays it), brighter the more it plays in a bar, the sections' names above and where the music is.
   Click a bar to go there; the TAB panel then shows that track's tab. The overlay stays open until M again.
+- Tab: the TAB panel shows the next track's tab (Shift+Tab the one before), also of a track the band does not play: leave
+  the lead guitar out of the band (None) and play it yourself from its tab.
 - H: help. Esc: closes the help or the tracks overlay; with neither open, quits.
 
 The footswitch's buttons 3-6 (play / pause, previous section, next section, restart) come through the engine.
