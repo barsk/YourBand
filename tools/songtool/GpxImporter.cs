@@ -234,11 +234,11 @@ namespace YourBand.SongTool
             song.Info.Key = Key(staff, report);
 
             // ------------------------------------------------------------ tempo + meters
-            var bpm = Tempo(score, report);
             var first = score.MasterBars.Count > 0
                 ? new TimeSignature((int)score.MasterBars[0].TimeSignatureNumerator, (int)score.MasterBars[0].TimeSignatureDenominator)
                 : TimeSignature.FourFour;
-            song.Tempo = new TempoMap(bpm, first);
+            song.Tempo = new TempoMap(120, first);
+            Tempos(score, timeline, song.Tempo, tpq, !(Path.GetExtension(path).ToLowerInvariant() is ".gp3" or ".gp4" or ".gp5"), report);
             var current = first;  // a change is any bar whose signature differs from the bar before it (a single 2/4 bar goes back to 4/4)
             foreach (var pb in timeline)
             {
@@ -280,7 +280,7 @@ namespace YourBand.SongTool
             var bars = song.Tempo.BarAt(Math.Max(0, end - 1e-6)).bar + 1;
             report.Add($"{song.Sections.Count} sections, {song.Chords.Count} chords, "
                        + $"{song.Riffs.Sum(r => r.Notes.Count)} tab notes, {song.Lyrics.Count} lyric lines, "
-                       + $"{bars} bars at {bpm:0.#} BPM in {first} (track '{track.Name}').");
+                       + $"{bars} bars at {song.Tempo.BpmAt(0):0.#} BPM in {first} (track '{track.Name}').");
             return song;
         }
 
@@ -375,16 +375,61 @@ namespace YourBand.SongTool
         static readonly string[] MinorKeys =
             { "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#", "C#", "G#", "D#", "A#" };
 
-        static double Tempo(Score score, ImportReport report)
+        /// <summary>
+        /// The song's tempos, each where it changes, on the bars as they are played. A written bar has its own tempo (its
+        /// change, or the one in force from the bars before it on the page), so a repeat back to it brings that tempo back,
+        /// as in TuxGuitar. A change is at once: the "gradual" one of the newer formats (<paramref name="marksGradual"/>) is
+        /// only told about; in a Guitar Pro 3-5 file alphaTab calls every change gradual, which says nothing.
+        /// </summary>
+        static void Tempos(Score score, List<PlayedBar> timeline, TempoMap tempo, double tpq, bool marksGradual, ImportReport report)
         {
-            foreach (var mb in score.MasterBars)
+            // each written bar's changes: where in the bar (0-1), and to what; at one place, the last one read
+            var changes = score.MasterBars.Select(mb => mb.TempoAutomations
+                .Where(a => a.Type == AutomationType.Tempo && a.Value > 0)
+                .Select(a => (At: (double)a.RatioPosition, Bpm: (double)a.Value)).ToList()).ToList();
+            var all = changes.SelectMany(c => c).ToList();
+            if (all.Count == 0)
             {
-                var a = mb.TempoAutomations.FirstOrDefault(x => x.Type == AutomationType.Tempo);
-                if (a != null && a.Value > 0)
-                    return a.Value;
+                report.Add("No tempo in the file: using 120 BPM.");
+                return;
             }
-            report.Add("No tempo in the file: using 120 BPM.");
-            return 120;
+            // the first is the file's own tempo, in its header. alphaTab gives it again after what the tracks write on the first
+            // beat (Shine On You Crazy Diamond: 137 in the header, 80 on the lead synth): what a track writes there counts
+            var header = all[0].Bpm;
+            if (changes[0].Any(c => c.At == 0 && c.Bpm != header))
+                changes[0].RemoveAll(c => c.At == 0 && c.Bpm == header);
+
+            var starts = new List<double>();  // the tempo each written bar starts in
+            var bpm = header;
+            for (int i = 0; i < changes.Count; ++i)
+            {
+                changes[i] = changes[i].GroupBy(c => c.At).OrderBy(g => g.Key).Select(g => g.Last()).ToList();
+                starts.Add(changes[i].Count > 0 && changes[i][0].At == 0 ? changes[i][0].Bpm : bpm);
+                if (changes[i].Count > 0)
+                    bpm = changes[i][changes[i].Count - 1].Bpm;
+            }
+
+            var told = new List<string>();
+            double now = 0;
+            void Set(PlayedBar pb, double at, double to)
+            {
+                if (to == now)
+                    return;
+                tempo.SetTempo((pb.Start + at * pb.Length) / tpq, to);
+                told.Add(FormattableString.Invariant($"{to:0.##} BPM") + (pb.Number > 0 || at > 0 ? $" from bar {pb.Number + 1}" : ""));
+                now = to;
+            }
+            foreach (var pb in timeline)
+            {
+                Set(pb, 0, starts[pb.Index]);
+                foreach (var (at, to) in changes[pb.Index].Where(c => c.At > 0))
+                    Set(pb, at, to);
+            }
+            if (told.Count > 1)
+                report.Add("Tempo: " + string.Join(", ", told.Take(12)) + (told.Count > 12 ? $" and {told.Count - 12} more changes" : "") + ".");
+            var gradual = score.MasterBars.Where(mb => mb.TempoAutomations.Any(a => a.IsLinear)).Select(mb => $"{(int)mb.Index + 1}").ToList();
+            if (marksGradual && gradual.Count > 0)
+                report.Add($"The file has a gradual tempo change (written bar {string.Join(", ", gradual)}): it is played as a change at once.");
         }
 
         // ------------------------------------------------------------ sections

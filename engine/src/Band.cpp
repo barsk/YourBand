@@ -592,7 +592,8 @@ void BandProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     double rate = 0.0;  // quarter notes per second
     if (playing && s != nullptr)
     {
-        rate = s->bpmAt (juce::jmax (0.0, quarter)) / 60.0 * speed;
+        // (a count-in is in the tempo of what it leads into, also where that is a new one)
+        rate = s->bpmAt (juce::jmax (0.0, std::isnan (countInUntil) ? quarter : countInUntil)) / 60.0 * speed;
         const auto q0 = quarter, q1 = q0 + n / sampleRate * rate;
         auto offsetOf = [&] (double q) { return juce::jlimit (0, n - 1, (int) std::floor ((q - q0) / rate * sampleRate)); };
 

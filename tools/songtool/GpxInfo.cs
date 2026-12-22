@@ -105,6 +105,11 @@ namespace YourBand.SongTool
                                   + $"{(staff.IsPercussion ? "percussion" : strings + " strings")}  {notes} notes"
                                   + (staff.IsPercussion || staff.Tuning == null ? "" : "  tuning " + string.Join(" ", staff.Tuning.Select(v => (int)v)) + "  capo " + (int)staff.Capo));
             }
+            // every tempo marking: the file's own first tempo, and where in which bar (0-1) it changes
+            Console.WriteLine($"tempo: {(double)score.Tempo:0.##} BPM at the start");
+            foreach (var mb in score.MasterBars)
+                foreach (var a in mb.TempoAutomations)
+                    Console.WriteLine($"  bar {mb.Index + 1} at {(double)a.RatioPosition:0.###}: {(double)a.Value:0.##} BPM{(a.IsLinear ? " (gradual; every change on a beat is, in a .gp3-.gp5)" : "")}");
             Console.WriteLine("bars: one letter per track (the track's number of notes: . none, a few, # many)");
             for (int i = 0; i < score.MasterBars.Count; ++i)
             {

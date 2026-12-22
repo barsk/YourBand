@@ -261,7 +261,7 @@ namespace YourBand.SongTool
                 first = Math.Max(0, int.Parse(parts[0]) - 1);
                 last = Math.Min(bars - 1, int.Parse(parts[parts.Length - 1]) - 1);
             }
-            Console.WriteLine($"{song.Info.Artist} - {song.Info.Title}: {bars} bars, {song.Tempo.BpmAt(0)} BPM, "
+            Console.WriteLine($"{song.Info.Artist} - {song.Info.Title}: {bars} bars, {string.Join(", ", song.Tempo.Tempos.Select(t => t.AtQuarter <= 0 ? $"{t.Bpm} BPM" : $"{t.Bpm} BPM from bar {song.Tempo.BarAt(t.AtQuarter).bar + 1}"))}, "
                               + $"strumming {string.Join(" ", song.Strumming.FirstOrDefault()?.Strokes.Select(Symbol) ?? new string[0])}");
             foreach (var t in song.Tracks)
                 Console.WriteLine($"  track {t.Index}: {t.Name} (" + (t.SameAs != null ? $"same as {t.SameAs}"

@@ -130,7 +130,11 @@ It imports what the current song model holds:
   eighth-note grid, a chord scored by the notes it holds, the notes it does not, and whether the bass notes struck are
   its root; a change costs something, less at a bar line or a beat, and a bass note under the chord reads as a slash
   chord (G/D). The result is a good first draft, not a transcription: check it against the song;
-- the sections, tempo, time signatures, lyrics and song info (title, artist, key, capo, tuning); the key is the first
+- the tempos, each from where it changes: a written bar has its own tempo, so a repeat back to it brings that tempo back
+  (as in TuxGuitar), and what a track writes on the first beat counts before the file's header (Shine On You Crazy Diamond:
+  137 in the header, 80 on the lead synth, 137 from bar 63). A gradual change (Guitar Pro 6 and later) is played as one at
+  once, and the import says so; `gpx-info <file>` lists every tempo marking;
+- the sections, time signatures, lyrics and song info (title, artist, key, capo, tuning); the key is the first
   bar's signature, a minor one named as the relative minor (one sharp: G, or Em when the file marks it minor);
 - the strumming, as described below.
 

@@ -335,9 +335,9 @@ namespace YourBand.Runtime.UI
             Row("Key", string.IsNullOrEmpty(song.Info.Key) ? "not given" : song.Info.Key);
             Row("Capo", song.Info.Capo > 0 ? "fret " + song.Info.Capo : "none");
             Row("Tuning", Tuning(song.Info.Tuning));
-            var bpm = song.Tempo.BpmAt(0);
-            var changes = song.Tempo.Tempos.Count > 1 ? " (changes)" : "";
-            Row("Tempo", $"{bpm:0.#} BPM{changes}");
+            var tempos = song.Tempo.Tempos.Select(t => t.Bpm).Distinct().ToList();  // each once, in order; many: the first
+            Row("Tempo", tempos.Count > 1 && tempos.Count <= 3 ? string.Join(", ", tempos.Select(b => $"{b:0.#}")) + " BPM"
+                                                              : $"{song.Tempo.BpmAt(0):0.#} BPM" + (tempos.Count > 1 ? " (changes)" : ""));
             Row("Time", string.Join(", ", song.Tempo.Meters.Select(m => m.Signature.ToString()).Distinct()));
             Row("Length", $"{chart.Bars.Count} bars, {Clock(song.Tempo.SecondsAt(chart.EndQuarter))}");
         }
